@@ -242,10 +242,10 @@ noscript{position:fixed;z-index:50;inset:auto 0 0 0;padding:14px;text-align:cent
       </div>
     </div>
     <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;" title="Form gönderim çerçevesi"></iframe>
-    <form id="noteForm" novalidate autocomplete="on" action="https://formsubmit.co/ceydelioglubaki@gmail.com" method="POST" target="hidden_iframe">
-      <input type="hidden" name="_subject" value="🎆 2027 Yılbaşı Sayfasından Yeni Bir Not!">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
+    <form id="noteForm" novalidate autocomplete="on" action="https://api.web3forms.com/submit" method="POST" target="hidden_iframe">
+      <input type="hidden" name="access_key" value="889927ac-e870-499f-ace2-55f76da179e7">
+      <input type="hidden" name="subject" value="🎆 2027 Yılbaşı Sayfasından Yeni Bir Not!">
+      <input type="hidden" name="from_name" value="2027 Yılbaşı Sayfası">
       <input type="hidden" name="tarih" id="fDate">
       <input type="hidden" name="sayfa" id="fUrl">
       <label class="field">
@@ -257,7 +257,7 @@ noscript{position:fixed;z-index:50;inset:auto 0 0 0;padding:14px;text-align:cent
         <textarea id="fMsg" name="not" rows="3" maxlength="1000" required autocapitalize="sentences" placeholder="2027 için dileğim…"></textarea>
         <small class="count" aria-hidden="true"><b id="cnt">0</b>/1000</small>
       </label>
-      <input type="text" name="_honey" id="fHoney" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="checkbox" name="botcheck" id="fHoney" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none;">
       <p class="err" id="fErr" role="alert"></p>
       <button type="submit" class="send" id="fSend"><span class="lbl">Notu Gönder ✨</span><span class="spin" aria-hidden="true"></span></button>
       <p class="privacy">🔒 E-posta adresin istenmez · Notun yalnızca bana iletilir</p>
@@ -1454,14 +1454,9 @@ form.addEventListener('submit', e => {
     fMsg.focus();
     return;
   }
-  if (fHoney.value){
+  if (fHoney.checked){
     e.preventDefault();
     showSuccess(name);
-    return;
-  }
-  if (!HEDEF_EMAIL || /ornek\.com$|example\.com$/i.test(HEDEF_EMAIL)){
-    e.preventDefault();
-    showErr('Site sahibi henüz HEDEF_EMAIL ayarını yapmamış. (index.html içindeki HEDEF_EMAIL değişkenini düzenleyin.)');
     return;
   }
   $('#fDate').value = new Date().toLocaleString('tr-TR');
