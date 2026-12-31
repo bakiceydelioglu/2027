@@ -1,17 +1,5 @@
 <!DOCTYPE html>
-<!--
-  🎆 2027 Yılbaşı – İstanbul Boğazı Kutlama Sayfası (tek dosya)
 
-  KURULUM
-  1) Aşağıdaki <script> bölümünün en başındaki HEDEF_EMAIL değişkenine kendi e-posta adresini yaz.
-  2) Bu dosyayı bir GitHub deposuna "index.html" adıyla yükle.
-     Settings › Pages › Build and deployment › Branch: main  /  (root) › Save
-  3) Sayfa yayına girince kendin bir test notu gönder. FormSubmit adresine bir "Activate Form"
-     e-postası gönderir; o bağlantıya bir kez tıkla. Sonraki tüm notlar doğrudan gelen kutuna düşer.
-  İpucu: Aktivasyondan sonra FormSubmit'in verdiği gizli kodu (ör. "a1b2c3d4...") HEDEF_EMAIL'e
-  yazarsan e-posta adresin kaynak kodda görünmez.
-  Ek: Sayfa adresinin sonuna ?kutla eklersen gösteri otomatik başlar.
--->
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -285,12 +273,10 @@ noscript{position:fixed;z-index:50;inset:auto 0 0 0;padding:14px;text-align:cent
 (() => {
 'use strict';
 
-/* =========================================================
-   ⚙️  AYARLAR — Sadece burayı düzenlemen yeterli
-   ========================================================= */
-const HEDEF_EMAIL       = "seninmailin@ornek.com";   // ← Notların düşeceği e-posta adresin (ya da FormSubmit gizli kodu)
+
+const HEDEF_EMAIL       = "ceydelioglubaki@gmail.com";   
 const MESAJ_KONUSU      = "🎆 2027 Yılbaşı Sayfasından Yeni Bir Not!";
-const NOT_PANEL_GECIKME = 4500;                       // "Kutla"ya basıldıktan kaç ms sonra not alanı açılsın
+const NOT_PANEL_GECIKME = 4500;                      
 /* ========================================================= */
 
 const TAU = Math.PI * 2;
@@ -354,7 +340,7 @@ function resize(force){
   const w = window.innerWidth, h = window.innerHeight;
   if (!force){
     if (w === W && h === H) return;
-    if (w === W && isTyping()) return;        // mobil klavye açılınca sahneyi bozma
+    if (w === W && isTyping()) return;       
   }
   W = w; H = h;
   portrait = H > W * 1.05; mobile = Math.min(W, H) < 640;
@@ -1385,7 +1371,7 @@ function frame(now){
       fpsT = 0; fpsN = 0;
     }
   }
-  // Bazı tarayıcılar (iOS, gömülü görünümler) resize olayını kaçırabilir – periyodik kontrol
+  
   sizeChk += dt;
   if (sizeChk > 0.8){ sizeChk = 0; if ((window.innerWidth !== W || window.innerHeight !== H) && !isTyping()) resize(false); }
   update(dt);
