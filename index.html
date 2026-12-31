@@ -241,7 +241,13 @@ noscript{position:fixed;z-index:50;inset:auto 0 0 0;padding:14px;text-align:cent
         <p>Yeni yıl dileğini, güzel bir anını ya da kısa bir mesajını yaz; doğrudan bana ulaşsın.</p>
       </div>
     </div>
-    <form id="noteForm" novalidate autocomplete="on">
+    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;" title="Form gönderim çerçevesi"></iframe>
+    <form id="noteForm" novalidate autocomplete="on" action="https://formsubmit.co/ceydelioglubaki@gmail.com" method="POST" target="hidden_iframe">
+      <input type="hidden" name="_subject" value="🎆 2027 Yılbaşı Sayfasından Yeni Bir Not!">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="tarih" id="fDate">
+      <input type="hidden" name="sayfa" id="fUrl">
       <label class="field">
         <span>Adın <em>(isteğe bağlı)</em></span>
         <input id="fName" name="isim" type="text" maxlength="60" autocomplete="name" autocapitalize="words" placeholder="Yazmasan da olur" enterkeyhint="next">
@@ -273,7 +279,9 @@ noscript{position:fixed;z-index:50;inset:auto 0 0 0;padding:14px;text-align:cent
 (() => {
 'use strict';
 
-
+/* =========================================================
+   ⚙️  AYARLAR — Sadece burayı düzenlemen yeterli
+   ========================================================= */
 const HEDEF_EMAIL       = "ceydelioglubaki@gmail.com";   
 const MESAJ_KONUSU      = "🎆 2027 Yılbaşı Sayfasından Yeni Bir Not!";
 const NOT_PANEL_GECIKME = 4500;                      
@@ -340,7 +348,7 @@ function resize(force){
   const w = window.innerWidth, h = window.innerHeight;
   if (!force){
     if (w === W && h === H) return;
-    if (w === W && isTyping()) return;       
+    if (w === W && isTyping()) return;        // mobil klavye açılınca sahneyi bozma
   }
   W = w; H = h;
   portrait = H > W * 1.05; mobile = Math.min(W, H) < 640;
@@ -1371,7 +1379,7 @@ function frame(now){
       fpsT = 0; fpsN = 0;
     }
   }
-  
+  // Bazı tarayıcılar (iOS, gömülü görünümler) resize olayını kaçırabilir – periyodik kontrol
   sizeChk += dt;
   if (sizeChk > 0.8){ sizeChk = 0; if ((window.innerWidth !== W || window.innerHeight !== H) && !isTyping()) resize(false); }
   update(dt);
@@ -1436,49 +1444,42 @@ function showErr(msg){
   form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
 }
 let sending = false;
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  if (sending) return;
+form.addEventListener('submit', e => {
+  if (sending){ e.preventDefault(); return; }
   const name = fName.value.trim(), msg = fMsg.value.trim();
   fErr.textContent = '';
-  if (msg.length < 2){ showErr('Lütfen kısa da olsa bir not yaz 🙂'); fMsg.focus(); return; }
-  if (fHoney.value){ showSuccess(name); return; }              // bot tuzağı
-  if (!HEDEF_EMAIL || /ornek\.com$|example\.com$/i.test(HEDEF_EMAIL)){
-    showErr('Site sahibi henüz HEDEF_EMAIL ayarını yapmamış. (index.html içindeki HEDEF_EMAIL değişkenini düzenleyin.)'); return;
+  if (msg.length < 2){
+    e.preventDefault();
+    showErr('Lütfen kısa da olsa bir not yaz 🙂');
+    fMsg.focus();
+    return;
   }
-  sending = true; fSend.disabled = true; fSend.classList.add('loading');
-  const ctrl = window.AbortController ? new AbortController() : null;
-  const to = setTimeout(() => ctrl && ctrl.abort(), 15000);
-  try{
-    const res = await fetch('https://formsubmit.co/ajax/' + HEDEF_EMAIL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        isim: name || 'Anonim',
-        not: msg,
-        tarih: new Date().toLocaleString('tr-TR'),
-        sayfa: location.href,
-        _subject: MESAJ_KONUSU,
-        _template: 'table',
-        _captcha: 'false',
-        _honey: ''
-      }),
-      signal: ctrl ? ctrl.signal : undefined
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || String(data.success) !== 'true'){
-      const m = data.message || ('HTTP ' + res.status);
-      if (/activat/i.test(m)) throw new Error('Form henüz aktive edilmemiş. Site sahibinin e-postasına gelen "Activate Form" bağlantısına bir kez tıklaması gerekiyor.');
-      if (/web server|file:/i.test(m)) throw new Error('Form yalnızca yayındaki (https) sayfadan gönderilebilir.');
-      throw new Error(m);
-    }
+  if (fHoney.value){
+    e.preventDefault();
     showSuccess(name);
-  }catch(ex){
-    showErr(ex && ex.name === 'AbortError' ? 'Bağlantı zaman aşımına uğradı. Lütfen tekrar dene.' : 'Not gönderilemedi: ' + ((ex && ex.message) || 'bilinmeyen hata'));
-  }finally{
-    clearTimeout(to); sending = false; fSend.disabled = false; fSend.classList.remove('loading');
+    return;
   }
+  if (!HEDEF_EMAIL || /ornek\.com$|example\.com$/i.test(HEDEF_EMAIL)){
+    e.preventDefault();
+    showErr('Site sahibi henüz HEDEF_EMAIL ayarını yapmamış. (index.html içindeki HEDEF_EMAIL değişkenini düzenleyin.)');
+    return;
+  }
+  $('#fDate').value = new Date().toLocaleString('tr-TR');
+  $('#fUrl').value = location.href;
+  if (!name) fName.value = 'Anonim';
+
+  sending = true;
+  fSend.disabled = true;
+  fSend.classList.add('loading');
+
+  setTimeout(() => {
+    sending = false;
+    fSend.disabled = false;
+    fSend.classList.remove('loading');
+    showSuccess(name);
+  }, 1200);
 });
+
 function showSuccess(name){
   if (document.activeElement) document.activeElement.blur();
   formWrap.hidden = true; okBox.hidden = false;
